@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Arcade Hors Ligne",
+  "short_name": "Arcade",
+  "version": "0.1.0",
+  "description": "Remplace la page « Pas de connexion » de Chrome par une arcade : Dino+, Snake, Blocs, Casse-briques et plus.",
+  "minimum_chrome_version": "111"
+}
