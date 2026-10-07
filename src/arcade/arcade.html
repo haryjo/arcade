@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arcade</title>
+    <link rel="icon" type="image/png" href="../../icons/icon-32.png" />
+    <link rel="stylesheet" href="arcade.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#/">
+        <img class="brand__logo" src="../../icons/icon-48.png" alt="" width="28" height="28" />
+        <span>Arcade</span>
+      </a>
+
+      <span id="connection-status" class="status" role="status"></span>
+
+      <div class="topbar__actions">
+        <button id="toggle-sound" class="toggle" type="button" aria-pressed="true">
+          <span class="toggle__icon" aria-hidden="true">♪</span>
+          <span class="toggle__label">Son activé</span>
+        </button>
+        <button id="toggle-redirect" class="toggle" type="button" aria-pressed="true">
+          <span class="toggle__icon" aria-hidden="true">⇄</span>
+          <span class="toggle__label">Arcade auto hors ligne</span>
+        </button>
+      </div>
+    </header>
+
+    <aside id="offline-banner" class="banner" hidden>
+      <p class="banner__text">
+        <strong id="offline-url"></strong>
+        <span id="offline-message"></span>
+      </p>
+      <button id="retry-button" class="button" type="button">Recharger la page</button>
+    </aside>
+
+    <main class="content">
+      <section id="menu-view" class="view" aria-labelledby="menu-title">
+        <h1 id="menu-title" class="view__title">Choisis ton jeu</h1>
+        <ul id="game-list" class="game-grid"></ul>
+      </section>
+
+      <section id="game-view" class="view" aria-labelledby="game-title" hidden>
+        <div class="game-header">
+          <button id="back-button" class="button button--ghost" type="button">← Menu</button>
+          <h1 id="game-title" class="game-header__title"></h1>
+          <dl class="scoreboard">
+            <div class="scoreboard__item">
+              <dt>Score</dt>
+              <dd id="score">0</dd>
+            </div>
+            <div class="scoreboard__item">
+              <dt>Record</dt>
+              <dd id="best">0</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="stage">
+          <canvas id="game-canvas" class="stage__canvas"></canvas>
+          <div id="overlay" class="overlay">
+            <p id="overlay-title" class="overlay__title"></p>
+            <p id="overlay-text" class="overlay__text"></p>
+          </div>
+        </div>
+
+        <ul id="game-controls" class="controls" aria-label="Commandes"></ul>
+      </section>
+    </main>
+  </body>
+</html>
