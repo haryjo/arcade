@@ -1,9 +1,13 @@
+import { DinoGame } from './dino/dino-game.js';
+
 /**
  * Every game available in the arcade, in menu order.
  * To add a game: create a class extending `Game` and list it here.
  * @type {ReadonlyArray<typeof import('../core/game.js').Game>}
  */
-export const GAMES = Object.freeze([]);
+export const GAMES = Object.freeze([
+  DinoGame,
+]);
 
 /**
  * @param {string} id
