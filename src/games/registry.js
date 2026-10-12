@@ -1,5 +1,6 @@
 import { DinoGame } from './dino/dino-game.js';
 import { SnakeGame } from './snake/snake-game.js';
+import { Game2048 } from './2048/game-2048.js';
 
 /**
  * Every game available in the arcade, in menu order.
@@ -9,6 +10,7 @@ import { SnakeGame } from './snake/snake-game.js';
 export const GAMES = Object.freeze([
   DinoGame,
   SnakeGame,
+  Game2048,
 ]);
 
 /**
