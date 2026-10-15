@@ -3,6 +3,7 @@ import { SnakeGame } from './snake/snake-game.js';
 import { Game2048 } from './2048/game-2048.js';
 import { BlocksGame } from './blocks/blocks-game.js';
 import { BreakoutGame } from './breakout/breakout-game.js';
+import { MazeGame } from './maze/maze-game.js';
 
 /**
  * Every game available in the arcade, in menu order.
@@ -15,6 +16,7 @@ export const GAMES = Object.freeze([
   Game2048,
   BlocksGame,
   BreakoutGame,
+  MazeGame,
 ]);
 
 /**
