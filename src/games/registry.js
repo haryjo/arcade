@@ -5,6 +5,7 @@ import { BlocksGame } from './blocks/blocks-game.js';
 import { BreakoutGame } from './breakout/breakout-game.js';
 import { MazeGame } from './maze/maze-game.js';
 import { PongGame } from './pong/pong-game.js';
+import { MinesweeperGame } from './minesweeper/minesweeper-game.js';
 
 /**
  * Every game available in the arcade, in menu order.
@@ -19,6 +20,7 @@ export const GAMES = Object.freeze([
   BreakoutGame,
   MazeGame,
   PongGame,
+  MinesweeperGame,
 ]);
 
 /**
