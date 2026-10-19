@@ -16,6 +16,9 @@ const TIME_BONUS_SECONDS = 600;
 const TIME_BONUS_PER_SECOND = 5;
 
 const MOUSE = { left: 0, middle: 1, right: 2 };
+const COVERED_COLOR = '#2f3770';
+const COVERED_HOVER_COLOR = '#3e4890';
+const REVEALED_COLOR = '#10132a';
 const NUMBER_COLORS = ['', '#3fc1ff', '#4ade80', '#ff5d73', '#b388ff', '#ff9f43', '#2dd4bf', '#e8ebff', '#8a90b8'];
 
 /**
@@ -225,16 +228,16 @@ export class MinesweeperGame extends Game {
     const size = CELL - inset * 2;
 
     if (!cell.revealed) {
-      ctx.fillStyle = hovered ? PALETTE.surfaceLight : PALETTE.grid;
+      ctx.fillStyle = hovered ? COVERED_HOVER_COLOR : COVERED_COLOR;
       ctx.fillRect(x + inset, y + inset, size, size);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.fillRect(x + inset, y + inset, size, 3);
 
       if (cell.flagged) drawFlag(ctx, x, y, this.isOver && !cell.mine);
       return;
     }
 
-    ctx.fillStyle = exploded ? PALETTE.danger : PALETTE.surface;
+    ctx.fillStyle = exploded ? PALETTE.danger : REVEALED_COLOR;
     ctx.fillRect(x + inset, y + inset, size, size);
 
     if (cell.mine) {
