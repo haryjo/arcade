@@ -110,3 +110,15 @@ export class Input {
     event.preventDefault();
   };
 }
+
+/**
+ * Input that never reports anything, used to render games without a player
+ * (menu previews).
+ */
+export const idleInput = Object.freeze({
+  isDown: () => false,
+  wasPressed: () => false,
+  consumeClicks: () => [],
+  pointer: Object.freeze({ x: -1, y: -1, moved: false }),
+  endFrame() {},
+});

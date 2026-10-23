@@ -5,69 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Arcade</title>
     <link rel="icon" type="image/png" href="../../icons/icon-32.png" />
+    <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="arcade.css" />
     <script type="module" src="main.js"></script>
   </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="#/">
-        <img class="brand__logo" src="../../icons/icon-48.png" alt="" width="28" height="28" />
-        <span>Arcade</span>
+  <body data-crt="on">
+    <header class="marquee">
+      <a class="marquee__brand" href="#/">
+        <img class="marquee__logo" src="../../icons/icon-48.png" alt="" width="32" height="32" />
+        <span class="marquee__title">Arcade</span>
+        <span class="marquee__subtitle">Hors ligne</span>
       </a>
 
-      <span id="connection-status" class="status" role="status"></span>
+      <p id="connection-status" class="connection" role="status"></p>
 
-      <div class="topbar__actions">
-        <button id="toggle-sound" class="toggle" type="button" aria-pressed="true">
-          <span class="toggle__icon" aria-hidden="true">♪</span>
-          <span class="toggle__label">Son activé</span>
+      <div class="settings" role="group" aria-label="Réglages">
+        <button id="toggle-sound" class="setting" type="button" aria-pressed="true">
+          Son <span class="setting__value"></span>
         </button>
-        <button id="toggle-redirect" class="toggle" type="button" aria-pressed="true">
-          <span class="toggle__icon" aria-hidden="true">⇄</span>
-          <span class="toggle__label">Arcade auto hors ligne</span>
+        <button id="toggle-crt" class="setting" type="button" aria-pressed="true">
+          Effet CRT <span class="setting__value"></span>
+        </button>
+        <button
+          id="toggle-redirect"
+          class="setting"
+          type="button"
+          aria-pressed="true"
+          title="Remplacer la page « Pas de connexion » de Chrome par l’arcade"
+        >
+          Auto hors ligne <span class="setting__value"></span>
         </button>
       </div>
     </header>
 
     <aside id="offline-banner" class="banner" hidden>
       <p class="banner__text">
-        <strong id="offline-url"></strong>
-        <span id="offline-message"></span>
+        <span id="offline-message" class="banner__message"></span>
+        <span id="offline-url" class="banner__url"></span>
       </p>
       <button id="retry-button" class="button" type="button">Recharger la page</button>
     </aside>
 
     <main class="content">
-      <section id="menu-view" class="view" aria-labelledby="menu-title">
-        <h1 id="menu-title" class="view__title">Choisis ton jeu</h1>
-        <ul id="game-list" class="game-grid"></ul>
+      <!-- Game selection -->
+      <section id="menu-view" class="select" aria-labelledby="menu-title">
+        <div class="select__list">
+          <h1 id="menu-title" class="screen-title">Choisis ton jeu</h1>
+          <ol id="game-list" class="game-list"></ol>
+        </div>
+
+        <article class="preview" aria-live="polite">
+          <div class="screen preview__screen">
+            <canvas id="preview-canvas" class="preview__canvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="preview__info">
+            <h2 id="preview-title" class="preview__title"></h2>
+            <p id="preview-description" class="preview__description"></p>
+            <p class="preview__record">Record <span id="preview-record"></span></p>
+            <ul id="preview-controls" class="keys"></ul>
+            <button id="play-button" class="button button--primary button--large" type="button">
+              Jouer <kbd>Entrée</kbd>
+            </button>
+          </div>
+        </article>
+
+        <p class="select__hint"><kbd>↑</kbd> <kbd>↓</kbd> choisir <kbd>Entrée</kbd> jouer <kbd>1</kbd>-<kbd>9</kbd> accès direct</p>
       </section>
 
-      <section id="game-view" class="view" aria-labelledby="game-title" hidden>
-        <div class="game-header">
-          <button id="back-button" class="button button--ghost" type="button">← Menu</button>
-          <h1 id="game-title" class="game-header__title"></h1>
-          <dl class="scoreboard">
-            <div class="scoreboard__item">
+      <!-- Game -->
+      <section id="game-view" class="play" aria-labelledby="game-title" hidden>
+        <div class="hud">
+          <button id="back-button" class="button button--small button--back" type="button">Menu</button>
+          <h1 id="game-title" class="hud__title"></h1>
+          <dl class="hud__scores">
+            <div class="hud__score">
               <dt>Score</dt>
-              <dd id="score">0</dd>
+              <dd id="score">000000</dd>
             </div>
-            <div class="scoreboard__item">
+            <div class="hud__score">
               <dt>Record</dt>
-              <dd id="best">0</dd>
+              <dd id="best">000000</dd>
             </div>
           </dl>
         </div>
 
-        <div class="stage">
+        <div class="screen stage">
           <canvas id="game-canvas" class="stage__canvas"></canvas>
           <div id="overlay" class="overlay">
-            <p id="overlay-title" class="overlay__title"></p>
-            <p id="overlay-text" class="overlay__text"></p>
+            <div class="overlay__panel">
+              <p id="overlay-title" class="overlay__title"></p>
+              <p id="overlay-text" class="overlay__text"></p>
+              <div id="overlay-actions" class="overlay__actions"></div>
+            </div>
           </div>
         </div>
 
-        <ul id="game-controls" class="controls" aria-label="Commandes"></ul>
+        <ul id="game-controls" class="keys keys--centered" aria-label="Commandes"></ul>
       </section>
     </main>
   </body>

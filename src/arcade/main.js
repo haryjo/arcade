@@ -1,8 +1,11 @@
 import { GAMES, findGame } from '../games/registry.js';
+import { setupCanvas } from '../core/canvas.js';
+import { idleInput } from '../core/input.js';
 import { Sound } from '../core/sound.js';
 import { loadSettings, saveSettings } from '../shared/settings.js';
 import { getAllHighScores } from '../shared/high-scores.js';
-import { GameHost } from './game-host.js';
+import { GameHost, createControlItem, formatScore } from './game-host.js';
+import { setDisplayText } from './display-text.js';
 
 /** Shortcut for required DOM elements. */
 function element(id) {
@@ -15,9 +18,16 @@ const dom = {
   menuView: element('menu-view'),
   gameView: element('game-view'),
   gameList: element('game-list'),
+  previewCanvas: element('preview-canvas'),
+  previewTitle: element('preview-title'),
+  previewDescription: element('preview-description'),
+  previewRecord: element('preview-record'),
+  previewControls: element('preview-controls'),
+  playButton: element('play-button'),
   backButton: element('back-button'),
   connectionStatus: element('connection-status'),
   soundToggle: element('toggle-sound'),
+  crtToggle: element('toggle-crt'),
   redirectToggle: element('toggle-redirect'),
   offlineBanner: element('offline-banner'),
   offlineUrl: element('offline-url'),
@@ -26,6 +36,11 @@ const dom = {
 };
 
 const sound = new Sound();
+const silentSound = { play() {} };
+
+let settings = null;
+let highScores = {};
+let selectedIndex = 0;
 
 const host = new GameHost({
   canvas: element('game-canvas'),
@@ -38,6 +53,7 @@ const host = new GameHost({
     overlay: element('overlay'),
     overlayTitle: element('overlay-title'),
     overlayText: element('overlay-text'),
+    overlayActions: element('overlay-actions'),
   },
   onExit: () => navigateTo(''),
 });
@@ -56,6 +72,7 @@ async function route() {
     dom.menuView.hidden = true;
     dom.gameView.hidden = false;
     document.title = `${GameClass.meta.title} · Arcade`;
+    rememberSelection(GameClass.meta.id);
     await host.load(GameClass);
     return;
   }
@@ -67,80 +84,149 @@ async function route() {
   await renderMenu();
 }
 
-/* ---------- Menu ---------- */
+/* ---------- Game selection ---------- */
 
 async function renderMenu() {
-  const highScores = await getAllHighScores();
+  highScores = await getAllHighScores();
+  const lastIndex = GAMES.findIndex((GameClass) => GameClass.meta.id === settings.lastGame);
+  selectedIndex = Math.max(0, lastIndex);
 
-  if (GAMES.length === 0) {
-    const empty = document.createElement('li');
-    empty.className = 'game-grid__empty';
-    empty.textContent = 'Aucun jeu pour le moment.';
-    dom.gameList.replaceChildren(empty);
-    return;
-  }
-
-  dom.gameList.replaceChildren(...GAMES.map((GameClass) => createGameCard(GameClass.meta, highScores[GameClass.meta.id] ?? 0)));
+  dom.gameList.replaceChildren(...GAMES.map((GameClass, index) => createListItem(GameClass.meta, index)));
+  select(selectedIndex, { focus: true });
 }
 
 /**
  * @param {import('../core/game.js').GameMeta} meta
- * @param {number} best
+ * @param {number} index
  */
-function createGameCard(meta, best) {
+function createListItem(meta, index) {
   const item = document.createElement('li');
-  const link = document.createElement('a');
-  link.className = 'game-card';
-  link.href = `#/${meta.id}`;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'game-list__item';
+  button.dataset.index = String(index);
 
-  const icon = document.createElement('span');
-  icon.className = 'game-card__icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = meta.icon;
+  const number = document.createElement('span');
+  number.className = 'game-list__number';
+  number.textContent = String(index + 1).padStart(2, '0');
 
   const title = document.createElement('span');
-  title.className = 'game-card__title';
-  title.textContent = meta.title;
-
-  const description = document.createElement('span');
-  description.className = 'game-card__description';
-  description.textContent = meta.description;
+  title.className = 'game-list__title';
+  setDisplayText(title, meta.title);
 
   const record = document.createElement('span');
-  record.className = 'game-card__record';
-  record.textContent = best > 0 ? `Record : ${best.toLocaleString('fr-FR')}` : 'Pas encore joué';
+  record.className = 'game-list__record';
+  const best = highScores[meta.id] ?? 0;
+  record.textContent = best > 0 ? formatScore(best) : '------';
 
-  link.append(icon, title, description, record);
-  item.append(link);
+  button.append(number, title, record);
+  button.addEventListener('focus', () => select(index));
+  button.addEventListener('mouseenter', () => select(index));
+  button.addEventListener('click', () => play(index));
+
+  item.append(button);
   return item;
+}
+
+/**
+ * Highlights a game and shows its preview.
+ * @param {number} index
+ * @param {{ focus?: boolean }} [options]
+ */
+function select(index, { focus = false } = {}) {
+  const count = GAMES.length;
+  if (count === 0) return;
+
+  selectedIndex = (index + count) % count;
+  const buttons = dom.gameList.querySelectorAll('.game-list__item');
+  buttons.forEach((button, buttonIndex) => {
+    button.setAttribute('aria-current', String(buttonIndex === selectedIndex));
+  });
+  if (focus) buttons[selectedIndex]?.focus({ preventScroll: true });
+
+  renderPreview(GAMES[selectedIndex]);
+}
+
+/**
+ * Draws the first frame of a game in the preview screen.
+ * @param {typeof import('../core/game.js').Game} GameClass
+ */
+function renderPreview(GameClass) {
+  const { meta } = GameClass;
+  setDisplayText(dom.previewTitle, meta.title);
+  dom.previewDescription.textContent = meta.description;
+  dom.previewRecord.textContent = formatScore(highScores[meta.id] ?? 0);
+  dom.previewControls.replaceChildren(...meta.controls.map(([keys, action]) => createControlItem(keys, action)));
+
+  const context = setupCanvas(dom.previewCanvas, meta.width, meta.height);
+  const game = new GameClass({ input: idleInput, sound: silentSound });
+  game.reset();
+  game.render(context);
+}
+
+function play(index = selectedIndex) {
+  const GameClass = GAMES[index];
+  if (GameClass) navigateTo(GameClass.meta.id);
+}
+
+async function rememberSelection(gameId) {
+  if (settings.lastGame === gameId) return;
+  settings = await saveSettings({ lastGame: gameId });
+}
+
+/** Arrow keys, Enter and 1-9 shortcuts on the selection screen. */
+function handleMenuKeys(event) {
+  if (dom.menuView.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+
+  const digit = Number.parseInt(event.key, 10);
+  if (digit >= 1 && digit <= GAMES.length) {
+    play(digit - 1);
+    return;
+  }
+
+  switch (event.code) {
+    case 'ArrowUp':
+    case 'KeyW':
+      event.preventDefault();
+      select(selectedIndex - 1, { focus: true });
+      sound.play('move');
+      break;
+    case 'ArrowDown':
+    case 'KeyS':
+      event.preventDefault();
+      select(selectedIndex + 1, { focus: true });
+      sound.play('move');
+      break;
+    case 'Enter':
+    case 'Space':
+      event.preventDefault();
+      play();
+      break;
+    default:
+      break;
+  }
 }
 
 /* ---------- Settings ---------- */
 
-function renderToggle(button, enabled, labels) {
+function renderSetting(button, enabled) {
   button.setAttribute('aria-pressed', String(enabled));
-  button.title = enabled ? labels.on : labels.off;
-  button.querySelector('.toggle__label').textContent = enabled ? labels.on : labels.off;
+  button.querySelector('.setting__value').textContent = enabled ? 'Oui' : 'Non';
 }
 
-const SOUND_LABELS = { on: 'Son activé', off: 'Son coupé' };
-const REDIRECT_LABELS = { on: 'Arcade auto hors ligne', off: 'Arcade auto désactivée' };
-
-async function setupSettings() {
-  let settings = await loadSettings();
+function renderSettings() {
   sound.enabled = settings.sound;
-  renderToggle(dom.soundToggle, settings.sound, SOUND_LABELS);
-  renderToggle(dom.redirectToggle, settings.redirectWhenOffline, REDIRECT_LABELS);
+  document.body.dataset.crt = settings.crt ? 'on' : 'off';
+  renderSetting(dom.soundToggle, settings.sound);
+  renderSetting(dom.crtToggle, settings.crt);
+  renderSetting(dom.redirectToggle, settings.redirectWhenOffline);
+}
 
-  dom.soundToggle.addEventListener('click', async () => {
-    settings = await saveSettings({ sound: !settings.sound });
-    sound.enabled = settings.sound;
-    renderToggle(dom.soundToggle, settings.sound, SOUND_LABELS);
-  });
-
-  dom.redirectToggle.addEventListener('click', async () => {
-    settings = await saveSettings({ redirectWhenOffline: !settings.redirectWhenOffline });
-    renderToggle(dom.redirectToggle, settings.redirectWhenOffline, REDIRECT_LABELS);
+function bindSetting(button, key) {
+  button.addEventListener('click', async () => {
+    settings = await saveSettings({ [key]: !settings[key] });
+    renderSettings();
+    button.blur();
   });
 }
 
@@ -177,9 +263,9 @@ function setupConnection() {
 
     if (failedUrl) {
       dom.offlineMessage.textContent = online
-        ? 'La connexion est revenue. Tu peux recharger la page quand tu veux.'
-        : 'Pas de connexion pour l’instant. En attendant, fais une partie !';
-      dom.retryButton.classList.toggle('button--highlight', online);
+        ? 'Connexion rétablie. Tu peux recharger la page :'
+        : 'Pas de connexion. La page t’attendra :';
+      dom.retryButton.classList.toggle('button--primary', online);
     }
   };
 
@@ -191,11 +277,20 @@ function setupConnection() {
 /* ---------- Boot ---------- */
 
 async function init() {
-  dom.backButton.addEventListener('click', () => navigateTo(''));
-  window.addEventListener('hashchange', route);
+  settings = await loadSettings();
+  renderSettings();
+  bindSetting(dom.soundToggle, 'sound');
+  bindSetting(dom.crtToggle, 'crt');
+  bindSetting(dom.redirectToggle, 'redirectWhenOffline');
 
+  dom.playButton.addEventListener('click', () => play());
+  dom.backButton.addEventListener('click', () => navigateTo(''));
+  document.addEventListener('keydown', handleMenuKeys);
+  window.addEventListener('hashchange', route);
   setupConnection();
-  await setupSettings();
+
+  // Canvas text only uses a web font once it is loaded.
+  await Promise.allSettled([document.fonts.load('16px "VT323"'), document.fonts.load('16px "Press Start 2P"')]);
   await route();
 }
 

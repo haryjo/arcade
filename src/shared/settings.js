@@ -8,6 +8,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sound: true,
   /** Replace Chrome's "No internet" page with the arcade. */
   redirectWhenOffline: true,
+  /** Scanlines over the game screen. */
+  crt: true,
+  /** Id of the game selected last in the menu. */
+  lastGame: null,
 });
 
 /**

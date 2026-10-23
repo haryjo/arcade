@@ -2,6 +2,7 @@ import { setupCanvas } from '../core/canvas.js';
 import { GameLoop } from '../core/game-loop.js';
 import { Input } from '../core/input.js';
 import { getHighScore, submitScore } from '../shared/high-scores.js';
+import { setDisplayText } from './display-text.js';
 
 /** Lifecycle of a game session. */
 const State = Object.freeze({
@@ -11,15 +12,28 @@ const State = Object.freeze({
   OVER: 'over',
 });
 
-const START_KEYS = ['Space', 'Enter'];
-const PAUSE_KEYS = ['KeyP'];
-const EXIT_KEYS = ['Escape'];
+const KEYS = {
+  confirm: ['Space', 'Enter'],
+  pause: ['KeyP', 'Escape'],
+  restart: ['KeyR'],
+  exit: ['Escape'],
+};
+
+const SCORE_DIGITS = 6;
+
+/** Arcade-style zero padded score: 000120. */
+export function formatScore(score) {
+  return String(Math.max(0, Math.floor(score))).padStart(SCORE_DIGITS, '0');
+}
 
 /**
  * Runs one game at a time inside the arcade page.
  *
  * It owns everything games share: canvas setup, the loop, the
  * ready / pause / game-over screens, scores and high scores.
+ *
+ * Keys: Space/Enter start or resume, P/Escape pause, R restart,
+ * Escape on a paused or finished game goes back to the menu.
  */
 export class GameHost {
   #canvas;
@@ -32,15 +46,19 @@ export class GameHost {
   /** @type {import('../core/game.js').Game | null} */
   #game = null;
   #state = State.READY;
+  /** Record saved in storage. */
+  #savedBest = 0;
+  /** Record currently displayed (follows the score once beaten). */
+  #best = 0;
   #displayedScore = -1;
   #loadToken = 0;
 
   /**
    * @param {object} options
    * @param {HTMLCanvasElement} options.canvas
-   * @param {{ title: HTMLElement, score: HTMLElement, best: HTMLElement, controls: HTMLElement, overlay: HTMLElement, overlayTitle: HTMLElement, overlayText: HTMLElement }} options.ui
+   * @param {{ title: HTMLElement, score: HTMLElement, best: HTMLElement, controls: HTMLElement, overlay: HTMLElement, overlayTitle: HTMLElement, overlayText: HTMLElement, overlayActions: HTMLElement }} options.ui
    * @param {import('../core/sound.js').Sound} options.sound
-   * @param {() => void} options.onExit Called when the player leaves the game (Escape).
+   * @param {() => void} options.onExit Called when the player goes back to the menu.
    */
   constructor({ canvas, ui, sound, onExit }) {
     this.#canvas = canvas;
@@ -52,7 +70,6 @@ export class GameHost {
       render: () => this.#render(),
     });
 
-    ui.overlay.addEventListener('click', () => this.#primaryAction());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.pause();
     });
@@ -73,12 +90,13 @@ export class GameHost {
     this.#game = new GameClass({ input: this.#input, sound: this.#sound });
     this.#game.reset();
 
-    this.#ui.title.textContent = meta.title;
+    setDisplayText(this.#ui.title, meta.title);
     this.#renderControls(meta.controls);
+    this.#savedBest = 0;
+    this.#setBest(0);
     this.#displayedScore = -1;
-    this.#ui.best.textContent = '0';
 
-    // A focused button would otherwise react to Space while playing.
+    // A focused button would otherwise react to Space or Enter while playing.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 
     this.#input.attach();
@@ -87,7 +105,8 @@ export class GameHost {
 
     const best = await getHighScore(meta.id);
     if (token === this.#loadToken) {
-      this.#ui.best.textContent = best.toLocaleString('fr-FR');
+      this.#savedBest = best;
+      this.#setBest(best);
     }
   }
 
@@ -104,66 +123,77 @@ export class GameHost {
     if (this.#state === State.PLAYING) this.#setState(State.PAUSED);
   }
 
+  /* ---------- Loop ---------- */
+
   #update(dt) {
     const input = this.#input;
     const game = this.#game;
     if (!input || !game) return;
 
-    if (input.wasPressed(...EXIT_KEYS)) {
-      input.endFrame();
-      this.#onExit();
-      return;
-    }
-
     switch (this.#state) {
-      case State.READY:
-      case State.OVER:
-        if (input.wasPressed(...START_KEYS)) this.#primaryAction();
+      case State.PLAYING:
+        if (input.wasPressed(...KEYS.pause)) {
+          this.#setState(State.PAUSED);
+        } else {
+          game.update(dt);
+          if (game.isOver) this.#finish();
+        }
         break;
       case State.PAUSED:
-        if (input.wasPressed(...PAUSE_KEYS, ...START_KEYS)) this.#setState(State.PLAYING);
+        if (input.wasPressed(...KEYS.exit)) this.#exit();
+        else if (input.wasPressed(...KEYS.restart)) this.#restart();
+        else if (input.wasPressed(...KEYS.confirm, 'KeyP')) this.#start();
         break;
-      case State.PLAYING:
-        if (input.wasPressed(...PAUSE_KEYS)) {
-          this.#setState(State.PAUSED);
-          break;
-        }
-        game.update(dt);
-        if (game.isOver) this.#finish();
+      case State.OVER:
+        if (input.wasPressed(...KEYS.exit)) this.#exit();
+        else if (input.wasPressed(...KEYS.confirm, ...KEYS.restart)) this.#restart();
         break;
       default:
+        if (input.wasPressed(...KEYS.exit)) this.#exit();
+        else if (input.wasPressed(...KEYS.confirm)) this.#start();
         break;
     }
 
-    input.endFrame();
+    // The input may have been released by #exit().
+    this.#input?.endFrame();
   }
 
   #render() {
-    if (!this.#game || !this.#context) return;
+    const game = this.#game;
+    if (!game || !this.#context) return;
 
     this.#context.save();
-    this.#game.render(this.#context);
+    game.render(this.#context);
     this.#context.restore();
 
-    if (this.#game.score !== this.#displayedScore) {
-      this.#displayedScore = this.#game.score;
-      this.#ui.score.textContent = this.#game.score.toLocaleString('fr-FR');
+    if (game.score !== this.#displayedScore) {
+      this.#displayedScore = game.score;
+      this.#ui.score.textContent = formatScore(game.score);
+      // The record follows the score live once it is beaten.
+      if (game.score > this.#best) this.#setBest(game.score, true);
     }
   }
 
-  /** Space, Enter or a click on the overlay: start, resume or restart. */
-  #primaryAction() {
-    if (!this.#game || !this.#input) return;
+  /* ---------- Actions ---------- */
 
-    if (this.#state === State.OVER) {
-      this.#game.reset();
-    }
-    if (this.#state !== State.PLAYING) {
-      // The click or key that started the game must not be seen by the game itself.
-      this.#input.consumeClicks();
-      this.#input.endFrame();
-      this.#setState(State.PLAYING);
-    }
+  #start() {
+    if (!this.#input) return;
+    // The click or key that started the game must not be seen by the game itself.
+    this.#input.consumeClicks();
+    this.#input.endFrame();
+    this.#setState(State.PLAYING);
+  }
+
+  #restart() {
+    if (!this.#game) return;
+    this.#game.reset();
+    // An abandoned game must not keep its unsaved score as the record.
+    this.#setBest(this.#savedBest);
+    this.#start();
+  }
+
+  #exit() {
+    this.#onExit();
   }
 
   async #finish() {
@@ -176,10 +206,19 @@ export class GameHost {
     const { best, isRecord } = await submitScore(id, finalScore);
     if (game !== this.#game) return;
 
-    this.#ui.best.textContent = best.toLocaleString('fr-FR');
-    if (isRecord && finalScore > 0) {
-      this.#ui.overlayText.textContent = `Nouveau record : ${finalScore.toLocaleString('fr-FR')} ! Espace pour rejouer`;
-    }
+    this.#savedBest = best;
+    if (!isRecord || finalScore === 0) return;
+
+    this.#ui.overlay.dataset.record = 'true';
+    this.#ui.overlayText.textContent = `Nouveau record : ${formatScore(finalScore)}`;
+  }
+
+  /* ---------- UI ---------- */
+
+  #setBest(value, beaten = false) {
+    this.#best = value;
+    this.#ui.best.textContent = formatScore(value);
+    this.#ui.best.classList.toggle('is-beaten', beaten);
   }
 
   #setState(state) {
@@ -189,33 +228,83 @@ export class GameHost {
     const meta = game?.constructor.meta;
 
     const screens = {
-      [State.READY]: [meta?.title ?? '', 'Espace ou clic pour jouer'],
-      [State.PAUSED]: ['Pause', 'P ou Espace pour reprendre'],
-      [State.OVER]: [
-        game?.overMessage ?? 'Partie terminée',
-        `Score : ${(game?.score ?? 0).toLocaleString('fr-FR')} · Espace pour rejouer`,
-      ],
+      [State.READY]: {
+        title: meta?.title ?? '',
+        text: meta?.description ?? '',
+        actions: [['Jouer', 'Espace', () => this.#start()]],
+      },
+      [State.PAUSED]: {
+        title: 'Pause',
+        text: '',
+        actions: [
+          ['Reprendre', 'Espace', () => this.#start()],
+          ['Recommencer', 'R', () => this.#restart()],
+          ['Menu', 'Échap', () => this.#exit()],
+        ],
+      },
+      [State.OVER]: {
+        title: game?.overMessage ?? 'Partie terminée',
+        text: `Score : ${formatScore(game?.score ?? 0)}`,
+        actions: [
+          ['Rejouer', 'Espace', () => this.#restart()],
+          ['Menu', 'Échap', () => this.#exit()],
+        ],
+      },
     };
 
     const screen = screens[state];
     overlay.hidden = !screen;
     overlay.dataset.state = state;
-    if (screen) {
-      [overlayTitle.textContent, overlayText.textContent] = screen;
-    }
+    delete overlay.dataset.record;
+    if (!screen) return;
+
+    setDisplayText(overlayTitle, screen.title);
+    overlayText.textContent = screen.text;
+    overlayText.hidden = !screen.text;
+    this.#renderActions(screen.actions);
+  }
+
+  /** @param {Array<[string, string, () => void]>} actions [label, key hint, handler] */
+  #renderActions(actions) {
+    this.#ui.overlayActions.replaceChildren(
+      ...actions.map(([label, key, handler], index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = index === 0 ? 'button button--primary' : 'button';
+
+        const text = document.createElement('span');
+        setDisplayText(text, label);
+        const hint = document.createElement('kbd');
+        hint.textContent = key;
+        button.append(text, hint);
+
+        button.addEventListener('click', () => {
+          button.blur();
+          handler();
+        });
+        return button;
+      }),
+    );
   }
 
   /** @param {Array<[string, string]>} controls */
   #renderControls(controls) {
-    const items = [...controls, ['P', 'Pause'], ['Échap', 'Retour au menu']];
-    this.#ui.controls.replaceChildren(
-      ...items.map(([keys, action]) => {
-        const item = document.createElement('li');
-        const key = document.createElement('kbd');
-        key.textContent = keys;
-        item.append(key, ` ${action}`);
-        return item;
-      }),
-    );
+    const items = [...controls, ['P / Échap', 'Pause'], ['R', 'Recommencer (en pause)']];
+    this.#ui.controls.replaceChildren(...items.map(([keys, action]) => createControlItem(keys, action)));
   }
+}
+
+/**
+ * Builds "<kbd>keys</kbd> action".
+ * @param {string} keys
+ * @param {string} action
+ */
+export function createControlItem(keys, action) {
+  const item = document.createElement('li');
+  const key = document.createElement('kbd');
+  key.textContent = keys;
+  const label = document.createElement('span');
+  label.textContent = action;
+  item.append(key, label);
+  return item;
 }
