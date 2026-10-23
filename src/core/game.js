@@ -3,7 +3,6 @@
  * @property {string} id Unique id, also used in the URL (#/id) and for high scores.
  * @property {string} title Display name.
  * @property {string} description One-line pitch shown in the menu.
- * @property {string} icon Emoji shown on the menu card.
  * @property {number} width Logical canvas width.
  * @property {number} height Logical canvas height.
  * @property {Array<[string, string]>} controls Pairs of [keys, action] shown under the game.
@@ -26,7 +25,6 @@ export class Game {
     id: 'game',
     title: 'Game',
     description: '',
-    icon: '🎮',
     width: 480,
     height: 480,
     controls: [],

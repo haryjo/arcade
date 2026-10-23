@@ -16,10 +16,10 @@ const TIME_BONUS_SECONDS = 600;
 const TIME_BONUS_PER_SECOND = 5;
 
 const MOUSE = { left: 0, middle: 1, right: 2 };
-const COVERED_COLOR = '#2f3770';
-const COVERED_HOVER_COLOR = '#3e4890';
-const REVEALED_COLOR = '#10132a';
-const NUMBER_COLORS = ['', '#3fc1ff', '#4ade80', '#ff5d73', '#b388ff', '#ff9f43', '#2dd4bf', '#e8ebff', '#8a90b8'];
+const COVERED_COLOR = '#30303b';
+const COVERED_HOVER_COLOR = '#45454f';
+const REVEALED_COLOR = '#0f0f13';
+const NUMBER_COLORS = ['', '#3fc1ff', '#4ade80', '#ff5d73', '#b388ff', '#ff9f43', '#2dd4bf', '#f2f2f2', '#8c8c99'];
 
 /**
  * @typedef {{ mine: boolean, revealed: boolean, flagged: boolean, adjacent: number }} Cell
@@ -34,7 +34,6 @@ export class MinesweeperGame extends Game {
     id: 'demineur',
     title: 'Démineur',
     description: 'Révèle tout le terrain sans faire exploser une seule des 40 mines.',
-    icon: '💣',
     width: WIDTH,
     height: HEIGHT,
     controls: [
@@ -219,7 +218,6 @@ export class MinesweeperGame extends Game {
       size: 15,
       align: 'right',
       baseline: 'middle',
-      mono: true,
     });
   }
 
@@ -252,7 +250,6 @@ export class MinesweeperGame extends Game {
         color: NUMBER_COLORS[cell.adjacent],
         align: 'center',
         baseline: 'middle',
-        weight: 800,
       });
     }
   }

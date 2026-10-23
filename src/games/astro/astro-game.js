@@ -39,7 +39,6 @@ export class AstroGame extends Game {
     id: 'astro',
     title: 'Astro Défense',
     description: 'Repousse les vagues d’envahisseurs avant qu’elles n’atteignent ta base.',
-    icon: '🚀',
     width: WIDTH,
     height: HEIGHT,
     controls: [
@@ -310,7 +309,7 @@ export class AstroGame extends Game {
   /* ---------- Rendering ---------- */
 
   render(ctx) {
-    ctx.fillStyle = '#05060f';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     for (const star of this.stars) {

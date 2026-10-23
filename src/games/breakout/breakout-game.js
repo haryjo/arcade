@@ -17,7 +17,7 @@ const MAX_BOUNCE_ANGLE = (60 * Math.PI) / 180;
 
 const BRICK = { cols: 10, rows: 6, width: 40, height: 16, gap: 4, top: 72 };
 const BRICK_LEFT = (WIDTH - (BRICK.cols * BRICK.width + (BRICK.cols - 1) * BRICK.gap)) / 2;
-const ROW_COLORS = ['#ff5d73', '#ff9f43', '#ffd23f', '#4ade80', '#3fc1ff', '#b388ff'];
+const ROW_COLORS = ['#ff3b4f', '#ff9f1c', '#ffd23f', '#4ade80', '#29d3ff', '#b388ff'];
 const ROW_POINTS = [60, 50, 40, 30, 20, 10];
 
 const START_LIVES = 3;
@@ -44,7 +44,6 @@ export class BreakoutGame extends Game {
     id: 'casse-briques',
     title: 'Casse-briques',
     description: 'Renvoie la balle, détruis toutes les briques et attrape les bonus.',
-    icon: '🧨',
     width: WIDTH,
     height: HEIGHT,
     controls: [
@@ -344,10 +343,8 @@ export class BreakoutGame extends Game {
       });
     }
 
-    const paddleGradient = ctx.createLinearGradient(0, PADDLE.y, 0, PADDLE.y + PADDLE.height);
-    paddleGradient.addColorStop(0, '#ffffff');
-    paddleGradient.addColorStop(1, this.wideTime > 0 ? PALETTE.secondary : PALETTE.muted);
-    fillRoundRect(ctx, this.paddle.x, PADDLE.y, this.paddle.width, PADDLE.height, 6, paddleGradient);
+    const paddleColor = this.wideTime > 0 ? PALETTE.secondary : PALETTE.text;
+    fillRoundRect(ctx, this.paddle.x, PADDLE.y, this.paddle.width, PADDLE.height, 2, paddleColor);
 
     ctx.fillStyle = '#ffffff';
     for (const ball of this.balls) {

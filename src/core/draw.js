@@ -1,40 +1,37 @@
 /** Shared colours and drawing helpers, so every game feels part of the same arcade. */
 
 export const PALETTE = Object.freeze({
-  background: '#0d1021',
-  surface: '#161a33',
-  surfaceLight: '#232a52',
-  grid: '#1d2244',
-  text: '#e8ebff',
-  muted: '#8a90b8',
+  background: '#0a0a0c',
+  surface: '#141419',
+  surfaceLight: '#24242c',
+  grid: '#1c1c23',
+  text: '#f2f2f2',
+  muted: '#8c8c99',
   primary: '#ffd23f',
-  secondary: '#3fc1ff',
+  secondary: '#29d3ff',
   success: '#4ade80',
-  danger: '#ff5d73',
-  warning: '#ff9f43',
+  danger: '#ff3b4f',
+  warning: '#ff9f1c',
   violet: '#b388ff',
   pink: '#ff7eb6',
 });
 
-export const FONT_FAMILY = '"Segoe UI", system-ui, -apple-system, sans-serif';
-export const MONO_FONT_FAMILY = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+/** Pixel font bundled with the arcade (src/arcade/fonts). */
+export const PIXEL_FONT_FAMILY = '"VT323", ui-monospace, monospace';
+
+/** VT323 renders small for its size: sizes given to drawText are scaled up to stay readable. */
+const PIXEL_FONT_SCALE = 1.4;
 
 /**
- * Draws a single line of text.
+ * Draws a single line of text with the arcade pixel font.
  * @param {CanvasRenderingContext2D} ctx
  * @param {string} text
  * @param {number} x
  * @param {number} y
- * @param {{ size?: number, color?: string, align?: CanvasTextAlign, baseline?: CanvasTextBaseline, weight?: string | number, mono?: boolean }} [options]
+ * @param {{ size?: number, color?: string, align?: CanvasTextAlign, baseline?: CanvasTextBaseline }} [options]
  */
-export function drawText(
-  ctx,
-  text,
-  x,
-  y,
-  { size = 16, color = PALETTE.text, align = 'left', baseline = 'alphabetic', weight = 700, mono = false } = {},
-) {
-  ctx.font = `${weight} ${size}px ${mono ? MONO_FONT_FAMILY : FONT_FAMILY}`;
+export function drawText(ctx, text, x, y, { size = 16, color = PALETTE.text, align = 'left', baseline = 'alphabetic' } = {}) {
+  ctx.font = `${Math.round(size * PIXEL_FONT_SCALE)}px ${PIXEL_FONT_FAMILY}`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = baseline;

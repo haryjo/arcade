@@ -41,7 +41,6 @@ export class SnakeGame extends Game {
     id: 'snake',
     title: 'Snake',
     description: 'Mange, grandis, accélère. Attrape les fruits dorés avant qu’ils disparaissent.',
-    icon: '🐍',
     width: COLS * CELL,
     height: ROWS * CELL,
     controls: [['↑ ↓ ← → / ZQSD', 'Diriger le serpent']],

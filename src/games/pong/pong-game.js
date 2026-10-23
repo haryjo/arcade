@@ -33,7 +33,6 @@ export class PongGame extends Game {
     id: 'pong',
     title: 'Pong',
     description: 'Le duel originel contre l’ordinateur. Le premier à 7 points gagne.',
-    icon: '🏓',
     width: WIDTH,
     height: HEIGHT,
     controls: [['↑ ↓ / ZS / souris', 'Déplacer ta raquette']],
@@ -185,8 +184,8 @@ export class PongGame extends Game {
       ctx.fillRect(WIDTH / 2 - 2, y, 4, 12);
     }
 
-    drawText(ctx, String(this.player.points), WIDTH / 2 - 60, 64, { size: 48, color: PALETTE.muted, align: 'center', mono: true });
-    drawText(ctx, String(this.cpu.points), WIDTH / 2 + 60, 64, { size: 48, color: PALETTE.muted, align: 'center', mono: true });
+    drawText(ctx, String(this.player.points), WIDTH / 2 - 60, 64, { size: 48, color: PALETTE.muted, align: 'center' });
+    drawText(ctx, String(this.cpu.points), WIDTH / 2 + 60, 64, { size: 48, color: PALETTE.muted, align: 'center' });
     drawText(ctx, 'TOI', WIDTH / 2 - 60, 86, { size: 11, color: PALETTE.muted, align: 'center' });
     drawText(ctx, 'CPU', WIDTH / 2 + 60, 86, { size: 11, color: PALETTE.muted, align: 'center' });
 

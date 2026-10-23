@@ -27,13 +27,13 @@ const NEXT_PREVIEW = 3;
 
 /** Piece shapes ('#' = filled) and colours. */
 const PIECES = {
-  I: { color: '#3fc1ff', shape: ['....', '####', '....', '....'] },
+  I: { color: '#29d3ff', shape: ['....', '####', '....', '....'] },
   O: { color: '#ffd23f', shape: ['##', '##'] },
   T: { color: '#b388ff', shape: ['.#.', '###', '...'] },
   S: { color: '#4ade80', shape: ['.##', '##.', '...'] },
-  Z: { color: '#ff5d73', shape: ['##.', '.##', '...'] },
+  Z: { color: '#ff3b4f', shape: ['##.', '.##', '...'] },
   J: { color: '#5b7cff', shape: ['#..', '###', '...'] },
-  L: { color: '#ff9f43', shape: ['..#', '###', '...'] },
+  L: { color: '#ff9f1c', shape: ['..#', '###', '...'] },
 };
 const PIECE_TYPES = Object.keys(PIECES);
 
@@ -81,7 +81,6 @@ export class BlocksGame extends Game {
     id: 'blocs',
     title: 'Blocs',
     description: 'Empile les pièces, complète des lignes et tiens le plus longtemps possible.',
-    icon: '🧱',
     width: WIDTH,
     height: HEIGHT,
     controls: [
@@ -406,7 +405,7 @@ export class BlocksGame extends Game {
     stats.forEach(([label, value], index) => {
       const y = 340 + index * 56;
       drawText(ctx, label, PANEL_X, y, { size: 12, color: PALETTE.muted });
-      drawText(ctx, String(value), PANEL_X, y + 26, { size: 22, mono: true });
+      drawText(ctx, String(value), PANEL_X, y + 26, { size: 22 });
     });
   }
 

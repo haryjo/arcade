@@ -15,12 +15,12 @@ const BANNER_DURATION = 2.5;
 
 /** Background and text colour per tile value. */
 const TILE_STYLES = {
-  2: ['#2a3160', '#e8ebff'],
-  4: ['#33407a', '#e8ebff'],
-  8: ['#3fc1ff', '#0d1021'],
-  16: ['#2fa3e6', '#0d1021'],
-  32: ['#4ade80', '#0d1021'],
-  64: ['#22c55e', '#0d1021'],
+  2: ['#2c2c36', '#f2f2f2'],
+  4: ['#3d3d4a', '#f2f2f2'],
+  8: ['#29d3ff', '#0a0a0c'],
+  16: ['#1aa7d6', '#0a0a0c'],
+  32: ['#4ade80', '#0a0a0c'],
+  64: ['#22c55e', '#0a0a0c'],
   128: ['#ffd23f', '#1a1400'],
   256: ['#ffb627', '#1a1400'],
   512: ['#ff9f43', '#1a1400'],
@@ -97,7 +97,6 @@ export class Game2048 extends Game {
     id: '2048',
     title: '2048',
     description: 'Fais glisser les tuiles et fusionne les nombres jusqu’à 2048.',
-    icon: '🔢',
     width: BOARD,
     height: BOARD,
     controls: [['↑ ↓ ← → / ZQSD', 'Faire glisser les tuiles']],
@@ -213,7 +212,7 @@ export class Game2048 extends Game {
     if (this.bannerTime > 0) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.bannerTime);
-      fillRoundRect(ctx, 40, BOARD / 2 - 34, BOARD - 80, 68, 14, 'rgba(13, 16, 33, 0.9)');
+      fillRoundRect(ctx, 40, BOARD / 2 - 34, BOARD - 80, 68, 14, 'rgba(10, 10, 12, 0.92)');
       drawText(ctx, `${TARGET} atteint !`, BOARD / 2, BOARD / 2 - 6, { size: 24, color: PALETTE.primary, align: 'center' });
       drawText(ctx, 'Continue pour battre ton record', BOARD / 2, BOARD / 2 + 20, {
         size: 13,
@@ -243,7 +242,6 @@ export class Game2048 extends Game {
       color,
       align: 'center',
       baseline: 'middle',
-      weight: 800,
     });
   }
 }

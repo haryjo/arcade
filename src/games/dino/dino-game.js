@@ -60,7 +60,6 @@ export class DinoGame extends Game {
     id: 'dino',
     title: 'Dino+',
     description: 'Le dino hors ligne, en mieux : oiseaux, bouclier, double saut et cycle jour/nuit.',
-    icon: '🦖',
     width: WIDTH,
     height: HEIGHT,
     controls: [
@@ -412,7 +411,7 @@ export class DinoGame extends Game {
     if (labels.length > 0) {
       drawText(ctx, labels.join('  ·  '), 16, 24, { size: 14, color: ink });
     }
-    drawText(ctx, String(this.score).padStart(5, '0'), WIDTH - 16, 24, { size: 16, color: ink, align: 'right', mono: true });
+    drawText(ctx, String(this.score).padStart(5, '0'), WIDTH - 16, 24, { size: 16, color: ink, align: 'right' });
   }
 }
 

@@ -125,7 +125,6 @@ export class MazeGame extends Game {
     id: 'croqueur',
     title: 'Croqueur',
     description: 'Avale toutes les pastilles du labyrinthe en échappant aux quatre bestioles.',
-    icon: '👾',
     width: WIDTH,
     height: HEIGHT,
     controls: [['↑ ↓ ← → / ZQSD', 'Se déplacer (anticiper les virages)']],
@@ -465,7 +464,7 @@ export class MazeGame extends Game {
   /* ---------- Rendering ---------- */
 
   render(ctx) {
-    ctx.fillStyle = '#05060f';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     this.#renderWalls(ctx);
@@ -490,7 +489,6 @@ export class MazeGame extends Game {
         color: PALETTE.primary,
         align: 'center',
         baseline: 'middle',
-        weight: 800,
       });
     }
 
@@ -608,7 +606,7 @@ export class MazeGame extends Game {
       ctx.arc(eyeX, eyeY, radius * 0.3, 0, Math.PI * 2);
       ctx.fill();
       if (!bug.frightened) {
-        ctx.fillStyle = '#10132a';
+        ctx.fillStyle = PALETTE.background;
         ctx.beginPath();
         ctx.arc(eyeX + look.x * radius * 0.13, eyeY + look.y * radius * 0.13, radius * 0.15, 0, Math.PI * 2);
         ctx.fill();
