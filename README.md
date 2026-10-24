@@ -6,17 +6,19 @@ Extension Chrome qui remplace la page **« Pas de connexion Internet »** (celle
 
 | Jeu | Principe | Commandes |
 | --- | --- | --- |
-| 🦖 **Dino+** | Le dino de Chrome, en mieux : oiseaux à trois hauteurs, bouclier, double saut, cycle jour/nuit | `Espace` / `↑` sauter (maintenir = plus haut), `↓` se baisser |
-| 🐍 **Snake** | Mange, grandis, accélère, attrape les fruits dorés | Flèches / `ZQSD` |
-| 🔢 **2048** | Fusionne les tuiles jusqu'à 2048 | Flèches / `ZQSD` |
-| 🧱 **Blocs** | Empile les pièces et complète des lignes (pièce fantôme, réserve, aperçu) | `← →`, `↑` tourner, `↓`, `Espace` chute directe, `C` réserve |
-| 🧨 **Casse-briques** | Détruis les briques, attrape les bonus (raquette large, multi-balles, vie) | `← →` ou souris, `Espace` lancer |
-| 👾 **Croqueur** | Avale les pastilles du labyrinthe en échappant à quatre bestioles | Flèches / `ZQSD` |
-| 🏓 **Pong** | Duel contre l'ordinateur, premier à 7 | `↑ ↓` ou souris |
-| 💣 **Démineur** | 16 × 16, 40 mines, premier clic toujours sûr | Clic gauche, clic droit (drapeau) |
-| 🚀 **Astro Défense** | Repousse les vagues d'envahisseurs | `← →`, `Espace` tirer |
+| **Dino+** | Le dino de Chrome, en mieux : oiseaux à trois hauteurs, bouclier, double saut, cycle jour/nuit | `Espace` / `↑` sauter (maintenir = plus haut), `↓` se baisser |
+| **Snake** | Mange, grandis, accélère, attrape les fruits dorés | Flèches / `ZQSD` |
+| **2048** | Fusionne les tuiles jusqu'à 2048 | Flèches / `ZQSD` |
+| **Blocs** | Empile les pièces et complète des lignes (pièce fantôme, réserve, aperçu) | `← →`, `↑` tourner, `↓`, `Espace` chute directe, `C` réserve |
+| **Casse-briques** | Détruis les briques, attrape les bonus (raquette large, multi-balles, vie) | `← →` ou souris, `Espace` lancer |
+| **Croqueur** | Avale les pastilles du labyrinthe en échappant à quatre bestioles | Flèches / `ZQSD` |
+| **Pong** | Duel contre l'ordinateur, premier à 7 | `↑ ↓` ou souris |
+| **Démineur** | 16 × 16, 40 mines, premier clic toujours sûr | Clic gauche, clic droit (drapeau) |
+| **Astro Défense** | Repousse les vagues d'envahisseurs | `← →`, `Espace` tirer |
 
-Dans tous les jeux : `P` pause, `Échap` retour au menu. Les records sont sauvegardés.
+Dans tous les jeux : `P` ou `Échap` pause, `R` recommencer, `Échap` depuis la pause pour revenir au menu. Les records sont sauvegardés.
+
+Dans le menu : `↑` `↓` pour choisir (avec aperçu du jeu), `Entrée` pour jouer, `1` à `9` pour lancer un jeu directement.
 
 ## Installation (mode développeur)
 
@@ -30,7 +32,7 @@ L'arcade s'ouvre automatiquement après l'installation.
 
 - **Hors ligne** : quand une page ne charge pas faute de connexion, l'onglet bascule sur l'arcade. Le bandeau en haut indique quand la connexion revient et permet de recharger la page d'origine.
 - **À tout moment** : clic sur l'icône de l'extension, ou raccourci `Alt+Maj+A` (modifiable dans `chrome://extensions/shortcuts`).
-- **Réglages** (en haut à droite) : couper le son, désactiver la redirection automatique.
+- **Réglages** (en haut à droite) : son, effet d'écran CRT (lignes de balayage), redirection automatique hors ligne.
 
 > Chrome interdit aux extensions de modifier ses pages internes (`chrome://dino`, page d'erreur réseau). L'extension ne se superpose donc pas au jeu d'origine : elle redirige l'onglet vers sa propre page, embarquée et disponible hors ligne.
 
@@ -61,8 +63,10 @@ L'arcade s'ouvre automatiquement après l'installation.
     ├── arcade/                   Interface de l'arcade
     │   ├── arcade.html
     │   ├── arcade.css
-    │   ├── main.js               Menu, navigation, réglages, état de la connexion
-    │   └── game-host.js          Lance un jeu : écran d'accueil, pause, fin de partie, records
+    │   ├── main.js               Sélection des jeux, aperçu, réglages, état de la connexion
+    │   ├── game-host.js          Lance un jeu : écran d'accueil, pause, fin de partie, records
+    │   ├── display-text.js       Titres en police pixel (capitales sans accents)
+    │   └── fonts/                Press Start 2P et VT323 (licence SIL OFL 1.1)
     └── games/
         ├── registry.js           Liste des jeux du menu
         └── <jeu>/                Un dossier par jeu
@@ -80,7 +84,6 @@ export class MonJeu extends Game {
     id: 'mon-jeu',
     title: 'Mon jeu',
     description: 'Une phrase pour le menu.',
-    icon: '⭐',
     width: 480,
     height: 480,
     controls: [['Espace', 'Action']],
@@ -111,3 +114,4 @@ L'arcade s'occupe du reste : canvas, boucle, pause, écran de fin et records.
 - Après une modification, cliquer sur ⟳ dans `chrome://extensions` pour recharger l'extension.
 - La page `src/arcade/arcade.html` peut aussi être servie par un serveur local (`python -m http.server`) pour itérer sur les jeux sans recharger l'extension ; les données passent alors par `localStorage`.
 - Icônes : `pip install pillow` puis `python tools/generate-icons.py`.
+- Polices : [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) et [VT323](https://fonts.google.com/specimen/VT323), embarquées pour fonctionner hors ligne, sous licence SIL Open Font License 1.1 (fichiers de licence dans `src/arcade/fonts/`).
