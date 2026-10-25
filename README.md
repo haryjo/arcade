@@ -1,117 +1,121 @@
 # Arcade Hors Ligne
 
-Extension Chrome qui remplace la page **« Pas de connexion Internet »** (celle du petit dino) par une vraie arcade de jeux rétro. Elle fonctionne entièrement hors ligne : aucun serveur, aucune dépendance, aucune requête réseau.
+A Chrome extension that replaces the **"No internet"** page (the one with the little dino) with a real retro game arcade. It runs completely offline: no server, no dependencies, no network requests.
 
-## Jeux
+The interface is in French.
 
-| Jeu | Principe | Commandes |
+## Games
+
+| Game | What it is | Controls |
 | --- | --- | --- |
-| **Dino+** | Le dino de Chrome, en mieux : oiseaux à trois hauteurs, bouclier, double saut, cycle jour/nuit | `Espace` / `↑` sauter (maintenir = plus haut), `↓` se baisser |
-| **Snake** | Mange, grandis, accélère, attrape les fruits dorés | Flèches / `ZQSD` |
-| **2048** | Fusionne les tuiles jusqu'à 2048 | Flèches / `ZQSD` |
-| **Blocs** | Empile les pièces et complète des lignes (pièce fantôme, réserve, aperçu) | `← →`, `↑` tourner, `↓`, `Espace` chute directe, `C` réserve |
-| **Casse-briques** | Détruis les briques, attrape les bonus (raquette large, multi-balles, vie) | `← →` ou souris, `Espace` lancer |
-| **Croqueur** | Avale les pastilles du labyrinthe en échappant à quatre bestioles | Flèches / `ZQSD` |
-| **Pong** | Duel contre l'ordinateur, premier à 7 | `↑ ↓` ou souris |
-| **Démineur** | 16 × 16, 40 mines, premier clic toujours sûr | Clic gauche, clic droit (drapeau) |
-| **Astro Défense** | Repousse les vagues d'envahisseurs | `← →`, `Espace` tirer |
+| **Dino+** | Chrome's dino, upgraded: birds at three heights, shield, double jump, day/night cycle | `Space` / `↑` jump (hold to jump higher), `↓` duck |
+| **Snake** | Eat, grow, speed up, grab the golden fruit before it disappears | Arrows / `WASD` |
+| **2048** | Merge tiles until you reach 2048 | Arrows / `WASD` |
+| **Blocs** | Falling blocks: stack pieces and clear lines (ghost piece, hold, next queue) | `← →`, `↑` rotate, `↓` soft drop, `Space` hard drop, `C` hold |
+| **Casse-briques** | Brick breaker with power-ups (wide paddle, multi-ball, extra life) | `← →` or mouse, `Space` launch |
+| **Croqueur** | Maze chase: eat every dot while four bugs with their own personalities hunt you | Arrows / `WASD` |
+| **Pong** | Duel against the computer, first to 7 wins | `↑ ↓` or mouse |
+| **Démineur** | Minesweeper, 16 × 16 with 40 mines, the first click is always safe | Left click reveal, right click flag |
+| **Astro Défense** | Space shooter: push back waves of invaders | `← →`, `Space` shoot |
 
-Dans tous les jeux : `P` ou `Échap` pause, `R` recommencer, `Échap` depuis la pause pour revenir au menu. Les records sont sauvegardés.
+Controls use physical key positions, so `WASD` is `ZQSD` on an AZERTY keyboard.
 
-Dans le menu : `↑` `↓` pour choisir (avec aperçu du jeu), `Entrée` pour jouer, `1` à `9` pour lancer un jeu directement.
+In every game: `P` or `Esc` to pause, `R` to restart, `Esc` from the pause screen to go back to the menu. High scores are saved.
 
-## Installation (mode développeur)
+In the menu: `↑` `↓` to choose (with a preview of the game), `Enter` to play, `1` to `9` to start a game directly.
 
-1. Ouvrir `chrome://extensions` dans Chrome (ou Edge, Brave, Opera).
-2. Activer le **Mode développeur** (en haut à droite).
-3. Cliquer sur **Charger l'extension non empaquetée** et choisir ce dossier.
+## Installation (developer mode)
 
-L'arcade s'ouvre automatiquement après l'installation.
+1. Open `chrome://extensions` in Chrome (or Edge, Brave, Opera).
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select this folder.
 
-## Utilisation
+The arcade opens automatically after installation.
 
-- **Hors ligne** : quand une page ne charge pas faute de connexion, l'onglet bascule sur l'arcade. Le bandeau en haut indique quand la connexion revient et permet de recharger la page d'origine.
-- **À tout moment** : clic sur l'icône de l'extension, ou raccourci `Alt+Maj+A` (modifiable dans `chrome://extensions/shortcuts`).
-- **Réglages** (en haut à droite) : son, effet d'écran CRT (lignes de balayage), redirection automatique hors ligne.
+## Usage
 
-> Chrome interdit aux extensions de modifier ses pages internes (`chrome://dino`, page d'erreur réseau). L'extension ne se superpose donc pas au jeu d'origine : elle redirige l'onglet vers sa propre page, embarquée et disponible hors ligne.
+- **Offline**: when a page fails to load because there is no connection, the tab switches to the arcade. A banner at the top tells you when the connection is back and lets you reload the original page.
+- **Any time**: click the extension icon, or press `Alt+Shift+A` (can be changed in `chrome://extensions/shortcuts`).
+- **Settings** (top right): sound, CRT screen effect (scanlines), automatic redirect when offline.
 
-## Structure
+> Chrome does not allow extensions to modify its internal pages (`chrome://dino`, the network error page). So the extension does not draw on top of the original game: it redirects the tab to its own page, which ships with the extension and works offline.
+
+## Project structure
 
 ```
 .
-├── manifest.json                 Manifest V3 : permissions, service worker, raccourci
-├── icons/                        Icônes générées par tools/generate-icons.py
+├── manifest.json                 Manifest V3: permissions, service worker, shortcut
+├── icons/                        Icons generated by tools/generate-icons.py
 ├── tools/
-│   └── generate-icons.py         Génère les icônes PNG depuis un sprite 16 × 16
+│   └── generate-icons.py         Builds the PNG icons from a 16 × 16 sprite
 └── src/
     ├── background/
-    │   └── service-worker.js     Redirection hors ligne, icône, raccourci clavier
-    ├── shared/                   Code commun page / service worker
-    │   ├── storage.js            Accès à chrome.storage (repli localStorage)
-    │   ├── settings.js           Réglages utilisateur
-    │   └── high-scores.js        Meilleurs scores
-    ├── core/                     Moteur commun à tous les jeux
-    │   ├── game.js               Classe de base Game
-    │   ├── game-loop.js          Boucle à pas de temps fixe (60 Hz)
-    │   ├── input.js              Clavier et souris
-    │   ├── canvas.js             Canvas net sur écrans haute densité
-    │   ├── sound.js              Effets sonores synthétisés (Web Audio)
-    │   ├── particles.js          Particules (explosions, étincelles)
-    │   ├── draw.js               Palette et fonctions de dessin
-    │   └── math.js               Outils mathématiques
-    ├── arcade/                   Interface de l'arcade
+    │   └── service-worker.js     Offline redirect, toolbar icon, keyboard shortcut
+    ├── shared/                   Code shared by the page and the service worker
+    │   ├── storage.js            chrome.storage access (localStorage fallback)
+    │   ├── settings.js           User settings
+    │   └── high-scores.js        High scores
+    ├── core/                     Engine shared by every game
+    │   ├── game.js               Game base class
+    │   ├── game-loop.js          Fixed timestep loop (60 Hz)
+    │   ├── input.js              Keyboard and mouse
+    │   ├── canvas.js             Sharp canvas on high-DPI screens
+    │   ├── sound.js              Synthesised sound effects (Web Audio)
+    │   ├── particles.js          Particles (explosions, sparks)
+    │   ├── draw.js               Palette and drawing helpers
+    │   └── math.js               Math utilities
+    ├── arcade/                   Arcade interface
     │   ├── arcade.html
     │   ├── arcade.css
-    │   ├── main.js               Sélection des jeux, aperçu, réglages, état de la connexion
-    │   ├── game-host.js          Lance un jeu : écran d'accueil, pause, fin de partie, records
-    │   ├── display-text.js       Titres en police pixel (capitales sans accents)
-    │   └── fonts/                Press Start 2P et VT323 (licence SIL OFL 1.1)
+    │   ├── main.js               Game selection, preview, settings, connection status
+    │   ├── game-host.js          Runs a game: start screen, pause, game over, high scores
+    │   ├── display-text.js       Titles in the pixel font (capitals without accents)
+    │   └── fonts/                Press Start 2P and VT323 (SIL OFL 1.1)
     └── games/
-        ├── registry.js           Liste des jeux du menu
-        └── <jeu>/                Un dossier par jeu
+        ├── registry.js           Games listed in the menu
+        └── <game>/               One folder per game
 ```
 
-## Ajouter un jeu
+## Adding a game
 
-1. Créer `src/games/mon-jeu/mon-jeu-game.js` avec une classe qui étend `Game` :
+1. Create `src/games/my-game/my-game.js` with a class that extends `Game`:
 
 ```js
 import { Game } from '../../core/game.js';
 
-export class MonJeu extends Game {
+export class MyGame extends Game {
   static meta = {
-    id: 'mon-jeu',
-    title: 'Mon jeu',
-    description: 'Une phrase pour le menu.',
+    id: 'my-game',
+    title: 'My game',
+    description: 'One sentence for the menu.',
     width: 480,
     height: 480,
-    controls: [['Espace', 'Action']],
+    controls: [['Space', 'Action']],
   };
 
   reset() {
     super.reset();
-    // état initial
+    // initial state
   }
 
   update(dt) {
-    // logique : this.input.isDown('ArrowLeft'), this.input.wasPressed('Space'), this.score += 10, this.end('Perdu')
+    // logic: this.input.isDown('ArrowLeft'), this.input.wasPressed('Space'), this.score += 10, this.end('Game over')
   }
 
   render(ctx) {
-    // dessin en pixels logiques (width x height)
+    // draw in logical pixels (width x height)
   }
 }
 ```
 
-2. L'ajouter dans `src/games/registry.js`.
+2. Add it to `src/games/registry.js`.
 
-L'arcade s'occupe du reste : canvas, boucle, pause, écran de fin et records.
+The arcade handles the rest: canvas, loop, pause, game over screen and high scores.
 
-## Développement
+## Development
 
-- Aucune étape de build : HTML, CSS et JavaScript (modules ES) natifs.
-- Après une modification, cliquer sur ⟳ dans `chrome://extensions` pour recharger l'extension.
-- La page `src/arcade/arcade.html` peut aussi être servie par un serveur local (`python -m http.server`) pour itérer sur les jeux sans recharger l'extension ; les données passent alors par `localStorage`.
-- Icônes : `pip install pillow` puis `python tools/generate-icons.py`.
-- Polices : [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) et [VT323](https://fonts.google.com/specimen/VT323), embarquées pour fonctionner hors ligne, sous licence SIL Open Font License 1.1 (fichiers de licence dans `src/arcade/fonts/`).
+- No build step: plain HTML, CSS and JavaScript (ES modules).
+- After a change, click ⟳ in `chrome://extensions` to reload the extension.
+- `src/arcade/arcade.html` can also be served by a local server (`python -m http.server`) to work on the games without reloading the extension; data is then stored in `localStorage`.
+- Icons: `pip install pillow`, then `python tools/generate-icons.py`.
+- Fonts: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) and [VT323](https://fonts.google.com/specimen/VT323), bundled so they work offline, under the SIL Open Font License 1.1 (license files in `src/arcade/fonts/`).
