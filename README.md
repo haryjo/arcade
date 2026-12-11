@@ -1,4 +1,4 @@
-# Arcade Hors Ligne
+# Offline Arcade
 
 A Chrome extension that replaces the **"No internet"** page (the one with the little dino) with a real retro game arcade. It runs completely offline: no server, no dependencies, no network requests.
 
